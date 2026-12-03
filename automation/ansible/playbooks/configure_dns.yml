@@ -1,0 +1,7 @@
+---
+# Cal que dns01 ja tingui l'adreça reservada (playbook configure_dhcp_dns.yml)
+- name: Servidor DNS BIND9
+  hosts: bind_dns
+  gather_facts: false
+  roles:
+    - bind_dns
