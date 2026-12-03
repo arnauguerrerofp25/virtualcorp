@@ -21,4 +21,4 @@ printer3	planta03	10.9.3.65	08:00:27:1e:13:40	reserva	Impressió planta 3
 pl1-pc01	planta01	-	-	dinamica	Desenvolupament planta 1
 pl2-pc01	planta02	-	-	dinamica	Desenvolupament planta 2
 pl3-pc01	planta03	-	-	dinamica	Departaments planta 3
-dir-pc01	direccio	-	-	dinamica	Direcció
+dir-pc01	direccio	10.9.3.130	08:00:27:3f:f9:4c	reserva	Direcció

@@ -5,7 +5,7 @@ kea_interface: eth0
 kea_address_plan: "{{ playbook_dir }}/../../../configs/address-plan.tsv"
 kea_service_group: terraform_services
 kea_dns_servers: [10.9.0.137]      # dns01 (BIND9)
-kea_domain: virtualcorp.lan
+kea_domain: "{{ vcorp_domain }}.lan"
 kea_valid_lifetime: 3600
 
 kea_subnets:

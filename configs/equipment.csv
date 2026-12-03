@@ -17,4 +17,4 @@ conserge2;tpl-debian-desktop;pl0;1;768;Escriptori;10.9.0.38;Consergeria
 pl1-pc01;tpl-debian-desktop;pl1;1;768;Escriptori;dinàmica;Desenvolupament planta 1
 pl2-pc01;tpl-debian-desktop;pl2;1;768;Escriptori;dinàmica;Desenvolupament planta 2
 pl3-pc01;tpl-debian-desktop;pl3;1;768;Escriptori;dinàmica;Departaments planta 3
-dir-pc01;tpl-debian-desktop;pl3_direccio;1;768;Escriptori;dinàmica;Direcció (xarxa aïllada)
+dir-pc01;tpl-debian-desktop;pl3_direccio;1;768;Escriptori;10.9.3.130;Direcció (xarxa aïllada)
