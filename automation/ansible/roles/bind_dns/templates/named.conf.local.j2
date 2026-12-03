@@ -1,0 +1,8 @@
+// Generat per Ansible (rol bind_dns). No l'editeu a mà.
+{% for z in bind_zones %}
+
+zone "{{ z.name }}" {
+	type primary;
+	file "/etc/bind/zones/db.{{ z.name }}";
+};
+{% endfor %}

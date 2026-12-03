@@ -1,4 +1,7 @@
-# BIND9 (activitat 5): opcions globals
+# BIND9 (activitat 5): opcions i zones. Les adreces no es repeteixen aquí: cada
+# registre indica el nom de l'equip (host) a configs/address-plan.tsv, la mateixa
+# font que les reserves de Kea.
+bind_address_plan: "{{ playbook_dir }}/../../../configs/address-plan.tsv"
 bind_listen_address: "{{ vcorp_service_ips | first }}"
 bind_forwarders: [8.8.8.8]
 
@@ -12,3 +15,61 @@ bind_trusted_networks:
   - 10.9.3.0/25        # planta03
   - 10.9.3.128/25      # direccio
   - 10.9.10.0/24       # VPN WireGuard
+
+# Temps (segons)
+bind_ttl: 3600
+bind_soa: { refresh: 3600, retry: 900, expire: 604800, negative: 300 }
+
+bind_internal_zone: "{{ vcorp_domain }}.lan"
+bind_ns: "dns01.{{ bind_internal_zone }}."
+bind_hostmaster: "sysadmin.{{ bind_internal_zone }}."
+
+# Cal incrementar "serial" (AAAAMMDDnn) cada cop que canvia una zona
+bind_zones:
+  - name: "{{ vcorp_domain }}.com"
+    serial: 2026120301
+    records:
+      - { name: websrv, host: websrv }
+
+  - name: "{{ bind_internal_zone }}"
+    serial: 2026120301
+    delegations: [planta00, planta01, planta02, planta03]
+    records:
+      - { name: dns01, host: dns01 }
+      - { name: dhcp01, host: dhcp01 }
+      - { name: pve01, host: pve01 }
+      - { name: dbsrv, host: dbsrv }
+      - { name: infosrv, host: infosrv }
+      - { name: websrv, host: websrv }
+      - { name: printer0, host: printer0 }
+      - { name: printer1, host: printer1 }
+      - { name: printer2, host: printer2 }
+      - { name: printer3, host: printer3 }
+
+  - name: "planta00.{{ bind_internal_zone }}"
+    serial: 2026120301
+    records:
+      - { name: printer, host: printer0 }
+      - { name: expo1, host: expo1 }
+      - { name: expo2, host: expo2 }
+      - { name: expo3, host: expo3 }
+      - { name: expo4, host: expo4 }
+      - { name: conserge1, host: conserge1 }
+      - { name: conserge2, host: conserge2 }
+
+  - name: "planta01.{{ bind_internal_zone }}"
+    serial: 2026120301
+    records:
+      - { name: printer, host: printer1 }
+
+  - name: "planta02.{{ bind_internal_zone }}"
+    serial: 2026120301
+    records:
+      - { name: printer, host: printer2 }
+
+  # Direcció forma part de la planta 3
+  - name: "planta03.{{ bind_internal_zone }}"
+    serial: 2026120301
+    records:
+      - { name: printer, host: printer3 }
+      - { name: dir-pc01, host: dir-pc01 }

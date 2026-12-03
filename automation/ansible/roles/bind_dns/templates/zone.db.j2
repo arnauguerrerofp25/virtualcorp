@@ -1,0 +1,17 @@
+; Generat per Ansible (rol bind_dns). No l'editeu a mà.
+; Zones: inventories/group_vars/bind_dns/bind.yml · Adreces: configs/address-plan.tsv
+$ORIGIN {{ item.name }}.
+$TTL {{ bind_ttl }}
+@	IN	SOA	{{ bind_ns }} {{ bind_hostmaster }} (
+		{{ item.serial }}	; serial
+		{{ bind_soa.refresh }}	; refresh
+		{{ bind_soa.retry }}	; retry
+		{{ bind_soa.expire }}	; expire
+		{{ bind_soa.negative }} )	; TTL negatiu
+@	IN	NS	{{ bind_ns }}
+{% for d in item.delegations | default([]) %}
+{{ d }}	IN	NS	{{ bind_ns }}
+{% endfor %}
+{% for r in item.records %}
+{{ r.name }}	IN	A	{{ (bind_plan | selectattr('nom', 'equalto', r.host) | first).ip }}
+{% endfor %}

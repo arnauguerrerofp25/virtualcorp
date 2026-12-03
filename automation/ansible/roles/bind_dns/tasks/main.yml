@@ -1,4 +1,21 @@
 ---
+- name: Llegir el pla d'adreçament
+  ansible.builtin.set_fact:
+    bind_plan: "{{ lookup('ansible.builtin.file', bind_address_plan).splitlines()
+      | reject('match', '^#') | join('\n')
+      | community.general.from_csv(dialect='excel-tab')
+      | rejectattr('ip', 'equalto', '-') | list }}"
+
+- name: Comprovar que cada registre té una única adreça al pla
+  ansible.builtin.assert:
+    that:
+      - bind_plan | selectattr('nom', 'equalto', item.1.host) | list | length == 1
+    fail_msg: "{{ item.1.name }}.{{ item.0.name }}: {{ item.1.host }} no té una única adreça a {{ bind_address_plan }}"
+    quiet: true
+  loop: "{{ bind_zones | subelements('records') }}"
+  loop_control:
+    label: "{{ item.1.name }}.{{ item.0.name }}"
+
 - name: Comprovar si BIND està en servei
   ansible.builtin.command: systemctl is-active named
   register: bind_active
@@ -36,7 +53,30 @@
         mode: "0644"
       when: bind_resolv.content is defined
 
-- name: Generar les opcions globals
+- name: Crear el directori de zones
+  ansible.builtin.file:
+    path: /etc/bind/zones
+    state: directory
+    owner: root
+    group: bind
+    mode: "0750"
+
+# Cada fitxer es valida abans d'instal·lar-lo: un d'incorrecte no substitueix
+# mai el que hi ha en servei. BIND només pot llegir les zones (0640).
+- name: Generar les dades de cada zona
+  ansible.builtin.template:
+    src: zone.db.j2
+    dest: "/etc/bind/zones/db.{{ item.name }}"
+    owner: root
+    group: bind
+    mode: "0640"
+    validate: "named-checkzone -i local {{ item.name }} %s"
+  loop: "{{ bind_zones }}"
+  loop_control:
+    label: "{{ item.name }}"
+  notify: Recarregar BIND
+
+- name: Generar les opcions globals i la declaració de zones
   ansible.builtin.template:
     src: "{{ item }}.j2"
     dest: "/etc/bind/{{ item }}"
@@ -44,7 +84,7 @@
     group: bind
     mode: "0640"
     validate: named-checkconf %s
-  loop: [named.conf.options]
+  loop: [named.conf.options, named.conf.local]
   notify: Recarregar BIND
 
 - name: Habilitar i iniciar BIND
