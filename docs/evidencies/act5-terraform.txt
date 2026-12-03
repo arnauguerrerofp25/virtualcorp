@@ -1,0 +1,75 @@
+# Activitat 5 - Terraform: dns01 i inventari generat
+
+$ terraform show -json dns.tfplan (accions del pla)
+local_file.ansible_inventory ['create']
+proxmox_virtual_environment_container.dhcp01 ['no-op']
+proxmox_virtual_environment_container.dns01 ['create']
+
+$ terraform apply dns.tfplan
+proxmox_virtual_environment_container.dns01: Creating...
+proxmox_virtual_environment_container.dns01: Still creating... [00m10s elapsed]
+proxmox_virtual_environment_container.dns01: Still creating... [00m20s elapsed]
+proxmox_virtual_environment_container.dns01: Creation complete after 27s [id=202]
+local_file.ansible_inventory: Creating...
+local_file.ansible_inventory: Creation complete after 0s [id=a90e8bd271d2759c1bb239761f618d7f8ba4ebe8]
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+
+$ cat inventories/proxmox_lxc.yml
+# Generat per Terraform (infrastructure/terraform/proxmox). No l'editeu a mà.
+"all":
+  "children":
+    "proxmox_lxc":
+      "children":
+        "bind_dns":
+          "hosts":
+            "dns01": {}
+        "kea_dhcp":
+          "hosts":
+            "dhcp01": {}
+        "terraform_services":
+          "hosts":
+            "dhcp01":
+              "ansible_host": "10.9.0.136"
+              "hostname": "dhcp01"
+              "vcorp_ipv4_cidr": "10.9.0.136/26"
+              "vcorp_mac_address": "bc:24:11:ce:48:e6"
+              "vcorp_network": "privada"
+              "vcorp_vm_id": "201"
+            "dns01":
+              "hostname": "dns01"
+              "vcorp_mac_address": "02:00:00:00:00:89"
+              "vcorp_network": "privada"
+              "vcorp_vm_id": "202"
+
+$ ansible-inventory --graph
+@all:
+  |--@ungrouped:
+  |--@vbox:
+  |  |--localhost
+  |--@routeros:
+  |  |--mikrotik0
+  |  |--mikrotik1
+  |  |--mikrotik2
+  |  |--mikrotik3
+  |--@proxmox:
+  |  |--pve01
+  |--@proxmox_lxc:
+  |  |--@bind_dns:
+  |  |  |--dns01
+  |  |--@kea_dhcp:
+  |  |  |--dhcp01
+  |  |--@terraform_services:
+  |  |  |--dhcp01
+  |  |  |--dns01
+
+$ ansible-inventory --host dns01 (dades del servei)
+    "hostname": "dns01",
+            "hostname": "dns01",
+            "ip_address": "10.9.0.137"
+    "vcorp_mac_address": "02:00:00:00:00:89",
+    "vcorp_network": "privada",
+    "vcorp_service_ips": "{{ (([vcorp_ipv4_cidr | split('/') | first] if vcorp_ipv4_cidr is defined else []) + (terraform_service_ip_assignments | selectattr('hostname', 'equalto', inventory_hostname) | map(attribute='ip_address') | list)) | unique }}",
+    "vcorp_vm_id": "202",
+
+$ terraform plan (segona execució)
+No changes. Your infrastructure matches the configuration.

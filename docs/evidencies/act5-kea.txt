@@ -1,0 +1,88 @@
+# Activitat 5 - Kea: reserva de dns01, renovació i reinici de dhcp01
+
+$ ansible-playbook playbooks/configure_dhcp_dns.yml
+PLAY [Servidor Kea DHCPv4] *****************************************************
+TASK [kea_dhcp : Instal·lar el servidor Kea DHCPv4 (paquets de Debian)] ********
+TASK [kea_dhcp : Llegir el pla d'adreçament] ***********************************
+TASK [kea_dhcp : Validar els serveis de l'inventari de Terraform] **************
+ok: [dhcp01] => (item=dhcp01)
+ok: [dhcp01] => (item=dns01)
+TASK [kea_dhcp : Reunir les reserves de VirtualBox i dels serveis de Terraform] ***
+TASK [kea_dhcp : Comprovar que no hi ha IP ni MAC reservades repetides] ********
+TASK [kea_dhcp : Comprovar que cada reserva és dins del seu àmbit i fora del pool] ***
+ok: [dhcp01] => (item=dir-pc01 10.9.3.130)
+ok: [dhcp01] => (item=dhcp01 10.9.0.136)
+ok: [dhcp01] => (item=dns01 10.9.0.137)
+TASK [kea_dhcp : Generar la configuració de Kea] *******************************
+changed: [dhcp01]
+TASK [kea_dhcp : Habilitar i iniciar Kea] **************************************
+RUNNING HANDLER [kea_dhcp : Reiniciar Kea] *************************************
+changed: [dhcp01]
+PLAY [Relays DHCP als routers RouterOS] ****************************************
+TASK [dhcp_relay : Llegir l'estat actual dels relays] **************************
+TASK [dhcp_relay : Crear els relays que no existeixen] *************************
+TASK [dhcp_relay : Corregir o activar els relays que tenen valors diferents] ***
+PLAY [Adreça reservada dels serveis amb DHCP] **********************************
+TASK [lxc_dhcp_lease : Comprovar si el servei respon a l'adreça reservada] *****
+TASK [lxc_dhcp_lease : Reiniciar el contenidor perquè demani l'adreça reservada] ***
+changed: [dns01 -> pve01(10.9.0.133)]
+TASK [lxc_dhcp_lease : Esperar que el servei respongui a l'adreça reservada] ***
+PLAY RECAP *********************************************************************
+dhcp01                     : ok=9    changed=2    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+dns01                      : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+mikrotik0                  : ok=1    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+mikrotik1                  : ok=1    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+mikrotik2                  : ok=1    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+mikrotik3                  : ok=1    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+
+$ dns01: adreça, resolv.conf i lease
+eth0@if6         UP             10.9.0.137/26 
+eth0@if6         UP             02:00:00:00:00:89 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+domain arnauguerrerofp25.lan
+search arnauguerrerofp25.lan
+nameserver 10.9.0.137
+  fixed-address 10.9.0.137;
+  option domain-name-servers 10.9.0.137;
+  option domain-name "arnauguerrerofp25.lan";
+  expire 4 2026/12/03 16:27:42;
+
+$ Renovació (dhclient -v eth0)
+Internet Systems Consortium DHCP Client 4.4.3-P1
+DHCPDISCOVER on eth0 to 255.255.255.255 port 67 interval 7
+DHCPOFFER of 10.9.0.137 from 10.9.0.136
+DHCPREQUEST for 10.9.0.137 on eth0 to 255.255.255.255 port 67
+DHCPACK of 10.9.0.137 from 10.9.0.136
+bound to 10.9.0.137 -- renewal in 1783 seconds.
+eth0@if6         UP             10.9.0.137/26 
+
+$ Leases de Kea
+10.9.0.137,02:00:00:00:00:89,3600,1796315262,2,dns01,0
+10.9.0.137,02:00:00:00:00:89,3600,1796315272,2,dns01,0
+10.9.0.137,02:00:00:00:00:89,3600,1796315272,2,dns01,0
+
+$ Segona execució
+PLAY RECAP *********************************************************************
+dhcp01                     : ok=8    changed=0    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+dns01                      : ok=1    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+mikrotik0                  : ok=1    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+mikrotik1                  : ok=1    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+mikrotik2                  : ok=1    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+mikrotik3                  : ok=1    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+
+
+$ Reinici de dhcp01 (pct reboot 201)
+pve01 | CHANGED | rc=0 >>
+2026-12-03 15:28:08
+active
+2026-12-03 15:28:09.036 INFO  [kea-dhcp4.dhcpsrv/90.124613212514240] DHCPSRV_CFGMGR_SOCKET_TYPE_SELECT using socket type raw
+2026-12-03 15:28:09.036 INFO  [kea-dhcp4.dhcpsrv/90.124613212514240] DHCPSRV_CFGMGR_SOCKET_TYPE_DEFAULT "dhcp-socket-type" not specified , using default socket 
+2026-12-03 15:28:09.044 WARN  [kea-dhcp4.dhcpsrv/90.124613212514240] DHCPSRV_OPEN_SOCKET_FAIL failed to open socket: the interface eth0 is down
+2026-12-03 15:28:09.044 WARN  [kea-dhcp4.dhcpsrv/90.124613212514240] DHCPSRV_NO_SOCKETS_OPEN no interface configured to listen to DHCP traffic
+2026-12-03 15:28:09.046 INFO  [kea-dhcp4.dhcp4/90.124613212514240] DHCP4_STARTED Kea DHCPv4 server version 2.6.3 started
+sockets:
+UNCONN 0      0         10.9.0.136:67        0.0.0.0:*    users:(("kea-dhcp4",pid=90,fd=15))
+$ dns01 renova després del reinici
+Internet Systems Consortium DHCP Client 4.4.3-P1
+DHCPREQUEST for 10.9.0.137 on eth0 to 255.255.255.255 port 67
+DHCPACK of 10.9.0.137 from 10.9.0.136
+bound to 10.9.0.137 -- renewal in 1794 seconds.
