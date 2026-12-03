@@ -6,12 +6,36 @@
     update_cache: true
     cache_valid_time: 3600
 
-- name: Llegir les reserves del pla d'adreçament
+- name: Llegir el pla d'adreçament
   ansible.builtin.set_fact:
-    kea_reservations: "{{ lookup('ansible.builtin.file', kea_address_plan).splitlines()
+    kea_plan: "{{ lookup('ansible.builtin.file', kea_address_plan).splitlines()
       | reject('match', '^#') | join('\n')
-      | community.general.from_csv(dialect='excel-tab')
-      | selectattr('tipus', 'equalto', 'reserva') | list }}"
+      | community.general.from_csv(dialect='excel-tab') | list }}"
+
+# Cada contenidor de Terraform ha de tenir MAC, xarxa coneguda i una única
+# adreça, la mateixa que consta al pla d'adreçament.
+- name: Validar els serveis de l'inventari de Terraform
+  ansible.builtin.assert:
+    that:
+      - hostvars[item].vcorp_mac_address | default('') is match('^([0-9a-f]{2}:){5}[0-9a-f]{2}$')
+      - hostvars[item].vcorp_network | default('') in kea_subnets | map(attribute='name')
+      - hostvars[item].vcorp_service_ips | length == 1
+      - hostvars[item].vcorp_service_ips == kea_plan | selectattr('nom', 'equalto', item) | map(attribute='ip') | list
+    fail_msg: "El servei {{ item }} no té MAC, xarxa o una única adreça coherent amb {{ kea_address_plan }}"
+    quiet: true
+  loop: "{{ groups[kea_service_group] }}"
+
+- name: Reunir les reserves de VirtualBox i dels serveis de Terraform
+  vars:
+    kea_service_reservations: >-
+      {%- set out = [] -%}
+      {%- for h in groups[kea_service_group] | sort -%}
+      {%- set _ = out.append({'nom': hostvars[h].hostname, 'segment': hostvars[h].vcorp_network,
+      'ip': hostvars[h].vcorp_service_ips | first, 'mac': hostvars[h].vcorp_mac_address}) -%}
+      {%- endfor -%}
+      {{ out }}
+  ansible.builtin.set_fact:
+    kea_reservations: "{{ kea_plan | selectattr('tipus', 'equalto', 'reserva') | list + kea_service_reservations }}"
 
 - name: Comprovar que no hi ha IP ni MAC reservades repetides
   ansible.builtin.assert:
@@ -19,7 +43,7 @@
       - kea_reservations | length > 0
       - kea_reservations | map(attribute='ip') | unique | length == kea_reservations | length
       - kea_reservations | map(attribute='mac') | unique | length == kea_reservations | length
-    fail_msg: "Hi ha IP o MAC repetides a {{ kea_address_plan }}"
+    fail_msg: "Hi ha IP o MAC repetides a {{ kea_address_plan }} o a l'inventari de Terraform"
     quiet: true
 
 - name: Comprovar que cada reserva és dins del seu àmbit i fora del pool
