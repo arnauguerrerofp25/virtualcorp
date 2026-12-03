@@ -1,0 +1,13 @@
+---
+# S'executen en aquest ordre. Si la configuració completa no és vàlida, el play
+# s'atura i BIND continua servint la configuració anterior.
+- name: Validar la configuració completa de BIND
+  ansible.builtin.command: named-checkconf -z /etc/bind/named.conf
+  changed_when: false
+  listen: Recarregar BIND
+
+- name: Recarregar la configuració i les zones
+  ansible.builtin.systemd_service:
+    name: named
+    state: reloaded
+  listen: Recarregar BIND

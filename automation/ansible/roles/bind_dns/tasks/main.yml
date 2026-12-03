@@ -1,0 +1,54 @@
+---
+- name: Comprovar si BIND està en servei
+  ansible.builtin.command: systemctl is-active named
+  register: bind_active
+  changed_when: false
+  failed_when: false
+
+# El DNS que Kea dona a dns01 és ell mateix: mentre BIND no funciona, no podria
+# descarregar el paquet. Es fa servir el reenviador només durant la instal·lació.
+- name: Instal·lar BIND9
+  block:
+    - name: Desar el resolv.conf rebut per DHCP
+      ansible.builtin.slurp:
+        src: /etc/resolv.conf
+      register: bind_resolv
+      when: bind_active.rc != 0
+
+    - name: Resoldre provisionalment amb el reenviador
+      ansible.builtin.copy:
+        content: "nameserver {{ bind_forwarders | first }}\n"
+        dest: /etc/resolv.conf
+        mode: "0644"
+      when: bind_active.rc != 0
+
+    - name: Instal·lar els paquets de Debian
+      ansible.builtin.apt:
+        name: [bind9, bind9-utils, bind9-dnsutils]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+  always:
+    - name: Restaurar el resolv.conf rebut per DHCP
+      ansible.builtin.copy:
+        content: "{{ bind_resolv.content | b64decode }}"
+        dest: /etc/resolv.conf
+        mode: "0644"
+      when: bind_resolv.content is defined
+
+- name: Generar les opcions globals
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/bind/{{ item }}"
+    owner: root
+    group: bind
+    mode: "0640"
+    validate: named-checkconf %s
+  loop: [named.conf.options]
+  notify: Recarregar BIND
+
+- name: Habilitar i iniciar BIND
+  ansible.builtin.systemd_service:
+    name: named
+    enabled: true
+    state: started

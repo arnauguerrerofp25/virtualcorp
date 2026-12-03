@@ -1,0 +1,14 @@
+# BIND9 (activitat 5): opcions globals
+bind_listen_address: "{{ vcorp_service_ips | first }}"
+bind_forwarders: [8.8.8.8]
+
+# Clients autoritzats (consulta i recursió): LAN de la delegació i VPN
+bind_trusted_networks:
+  - 10.9.0.0/25        # planta00
+  - 10.9.0.128/26      # privada
+  - 10.9.0.192/27      # dmz
+  - 10.9.1.0/24        # planta01
+  - 10.9.2.0/24        # planta02
+  - 10.9.3.0/25        # planta03
+  - 10.9.3.128/25      # direccio
+  - 10.9.10.0/24       # VPN WireGuard
