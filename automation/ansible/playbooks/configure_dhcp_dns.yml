@@ -1,6 +1,6 @@
 ---
 - name: Servidor Kea DHCPv4
-  hosts: dhcp
+  hosts: kea_dhcp
   gather_facts: false
   roles:
     - kea_dhcp

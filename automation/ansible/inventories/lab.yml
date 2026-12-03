@@ -28,9 +28,10 @@ all:
           ansible_host: 10.9.0.230
         mikrotik3:
           ansible_host: 10.9.0.234
-    dhcp:
+    # Els contenidors (proxmox_lxc) no són aquí: proxmox_lxc.yml el genera Terraform
+    proxmox:
       hosts:
-        dhcp01:
-          ansible_host: 10.9.0.136
+        pve01:
+          ansible_host: 10.9.0.133
           ansible_user: root
           ansible_ssh_private_key_file: ~/.ssh/vcorp_sysadmin

@@ -1,0 +1,13 @@
+# Accés als contenidors gestionats per Terraform (inventari proxmox_lxc.yml)
+ansible_user: root
+ansible_ssh_private_key_file: ~/.ssh/vcorp_sysadmin
+# Accepta la clau de host només el primer cop; si després canvia, falla
+ansible_ssh_common_args: -o StrictHostKeyChecking=accept-new
+
+# Adreces possibles del servei: l'estàtica de Terraform i la de la llista
+# terraform_service_ip_assignments. N'hi ha d'haver exactament una.
+vcorp_service_ips: "{{ (([vcorp_ipv4_cidr | split('/') | first] if vcorp_ipv4_cidr is defined else [])
+  + (terraform_service_ip_assignments | selectattr('hostname', 'equalto', inventory_hostname)
+  | map(attribute='ip_address') | list)) | unique }}"
+# Terraform ja defineix ansible_host si l'adreça és estàtica (té prioritat)
+ansible_host: "{{ vcorp_service_ips | first }}"
