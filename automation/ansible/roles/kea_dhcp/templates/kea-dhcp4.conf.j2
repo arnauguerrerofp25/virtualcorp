@@ -4,7 +4,11 @@
 {
   "Dhcp4": {
     "interfaces-config": {
-      "interfaces": [ "{{ kea_interface }}" ]
+      "interfaces": [ "{{ kea_interface }}" ],
+      // En arrencar el contenidor, Kea pot iniciar-se abans que la xarxa:
+      // reintenta obrir els sockets cada 2 s durant 2 minuts
+      "service-sockets-max-retries": 60,
+      "service-sockets-retry-wait-time": 2000
     },
 
     "lease-database": {
