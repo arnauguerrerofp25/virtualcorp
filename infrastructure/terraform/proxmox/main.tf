@@ -78,3 +78,58 @@ resource "proxmox_virtual_environment_container" "dhcp01" {
     }
   }
 }
+
+# Contenidor del servei DNS BIND9 (activitat 5). L'adreça no es configura aquí:
+# Kea li assigna la 10.9.0.137 amb una reserva per a la seva MAC fixa.
+resource "proxmox_virtual_environment_container" "dns01" {
+  node_name     = var.proxmox_node
+  vm_id         = var.dns01.vm_id
+  description   = "BIND9 de la delegació 09. Gestionat per Terraform."
+  tags          = ["dns", "terraform"]
+  unprivileged  = true
+  start_on_boot = true
+  started       = true
+
+  # Com a dhcp01: només nesting, necessari per a systemd de Debian 13
+  features {
+    nesting = true
+  }
+
+  operating_system {
+    template_file_id = var.lxc_template
+    type             = "debian"
+  }
+
+  cpu {
+    cores = var.dns01.cores
+  }
+
+  memory {
+    dedicated = var.dns01.memory
+  }
+
+  disk {
+    datastore_id = var.dns01.datastore
+    size         = var.dns01.disk_gb
+  }
+
+  network_interface {
+    name        = "eth0"
+    bridge      = var.dns01.bridge
+    mac_address = var.dns01.mac_address
+  }
+
+  initialization {
+    hostname = var.dns01.hostname
+
+    ip_config {
+      ipv4 {
+        address = "dhcp"
+      }
+    }
+
+    user_account {
+      keys = [for f in var.ssh_public_key_files : trimspace(file(f))]
+    }
+  }
+}

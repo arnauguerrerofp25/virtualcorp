@@ -69,3 +69,27 @@ variable "dhcp01" {
     disk_gb   = 6
   }
 }
+
+variable "dns01" {
+  description = "Contenidor del servei BIND9: identificador, MAC i recursos. L'adreça la dona Kea (reserva)"
+  type = object({
+    vm_id       = number
+    hostname    = string
+    mac_address = string
+    bridge      = string
+    datastore   = string
+    cores       = number
+    memory      = number
+    disk_gb     = number
+  })
+  default = {
+    vm_id       = 202
+    hostname    = "dns01"
+    mac_address = "02:00:00:00:00:89" # local i fixa; 0x89 = 8*16 + 9 = 137 (10.9.0.137)
+    bridge      = "vmbr0"             # xarxa interna 'privada'
+    datastore   = "local-lvm"
+    cores       = 1
+    memory      = 512
+    disk_gb     = 6
+  }
+}
