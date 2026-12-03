@@ -1,9 +1,10 @@
 # Pla d'adreçament de la delegació 09 (font única per a les reserves DHCP)
 # tipus: fixa (configurada a l'equip, sense DHCP) · reserva (DHCP per MAC) · dinamica (pool)
+#        terraform (contenidor: la MAC és a l'inventari generat per Terraform)
 nom	segment	ip	mac	tipus	rol
 pve01	privada	10.9.0.133	08:00:27:d5:fd:03	fixa	Node Proxmox VE
-dhcp01	privada	10.9.0.136	bc:24:11:ce:48:e6	fixa	Contenidor Kea DHCP (Terraform)
-dns01	privada	10.9.0.137	-	fixa	Futur servidor DNS (BIND9)
+dhcp01	privada	10.9.0.136	-	terraform	Contenidor Kea DHCP
+dns01	privada	10.9.0.137	-	terraform	Contenidor BIND9
 dbsrv	privada	10.9.0.134	08:00:27:1e:26:e9	reserva	Bases de dades
 infosrv	privada	10.9.0.135	08:00:27:2c:34:9f	reserva	Fitxers i documentació
 websrv	dmz	10.9.0.197	08:00:27:72:ce:b8	reserva	Web pública

@@ -1,0 +1,7 @@
+# Dades comunes dels serveis DHCP i DNS (activitat 5)
+vcorp_domain: arnauguerrerofp25    # nom de la delegació 09
+
+# IP dels serveis Terraform que fan servir DHCP: Kea les reserva per a la MAC
+# de l'inventari generat. Els serveis amb IP estàtica no són a la llista.
+terraform_service_ip_assignments:
+  - { hostname: dns01, ip_address: 10.9.0.137 }
