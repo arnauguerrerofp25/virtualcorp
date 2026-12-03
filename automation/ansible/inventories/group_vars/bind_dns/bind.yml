@@ -73,3 +73,9 @@ bind_zones:
     records:
       - { name: printer, host: printer3 }
       - { name: dir-pc01, host: dir-pc01 }
+
+  # Sense registres: les consultes inverses internes no surten cap a 8.8.8.8.
+  # Amb "forward only", BIND no crea la seva zona buida automàtica.
+  - name: 10.in-addr.arpa
+    serial: 2026120301
+    records: []

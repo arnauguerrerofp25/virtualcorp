@@ -24,7 +24,6 @@ options {
 	forwarders { {{ bind_forwarders | join('; ') }}; };
 	forward only;
 	dnssec-validation auto;
-	empty-zones-enable yes;
 
 	// Sense servidors secundaris ni actualitzacions dinàmiques
 	allow-transfer { none; };
