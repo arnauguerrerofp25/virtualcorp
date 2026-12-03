@@ -10,3 +10,10 @@
   gather_facts: false
   roles:
     - dhcp_relay
+
+- name: Adreça reservada dels serveis amb DHCP
+  hosts: terraform_services
+  gather_facts: false
+  roles:
+    - role: lxc_dhcp_lease
+      when: vcorp_ipv4_cidr is not defined
