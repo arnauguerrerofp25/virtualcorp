@@ -1,0 +1,20 @@
+# Activitat 5 - Resolució externa
+# 2026-12-03 17:01
+$ rndc flush a dns01 i consultes des del node de control (caché buida)
+example.com NOERROR,  flags: qr rd ra ad 292ms
+debian.org NOERROR,  flags: qr rd ra ad 248ms
+wikipedia.org NOERROR,  flags: qr rd ra 100ms
+github.com NOERROR,  flags: qr rd ra 84ms
+ietf.org NOERROR,  flags: qr rd ra ad 140ms
+mikrotik.com NOERROR,  flags: qr rd ra 88ms
+proxmox.com NOERROR,  flags: qr rd ra 84ms
+isc.org NOERROR,  flags: qr rd ra ad 168ms
+
+$ Connexions de dns01 a mikrotik0 (destí:port)
+     25 udp 8.8.8.8 53
+
+$ UDP i TCP
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 48385
+;; SERVER: 10.9.0.137#53(10.9.0.137) (UDP)
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 27184
+;; SERVER: 10.9.0.137#53(10.9.0.137) (TCP)

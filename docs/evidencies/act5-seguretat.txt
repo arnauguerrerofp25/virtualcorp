@@ -1,0 +1,24 @@
+# Activitat 5 - Recursió, transferències i exposició
+
+$ Consultes des d'adreces no autoritzades (enllaços entre routers, 10.9.0.224/28)
+mikrotik1 example.com: sense resposta (rebutjada)
+mikrotik1 websrv.arnauguerrerofp25.com: sense resposta (rebutjada)
+mikrotik3 example.com: sense resposta (rebutjada)
+mikrotik3 websrv.arnauguerrerofp25.com: sense resposta (rebutjada)
+
+$ Rebutjos registrats per BIND (consultes per client)
+      5 10.9.0.226 (example.com)
+      5 10.9.0.226 (websrv.arnauguerrerofp25.com)
+      5 10.9.0.234 (example.com)
+      5 10.9.0.234 (websrv.arnauguerrerofp25.com)
+
+$ dig AXFR arnauguerrerofp25.lan
+; Transfer failed.
+Dec 03 16:02:13 dns01 named[107]: client 10.9.10.2#43438 (arnauguerrerofp25.lan): zone transfer 'arnauguerrerofp25.lan/AXFR/IN' denied
+
+$ dig version.bind CH TXT (sense resposta)
+;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1
+
+$ Reenviaments NAT de mikrotik0 (VirtualBox): el port 53 no hi és
+Forwarding(0)="ssh,tcp,127.0.0.1,2200,,22"
+Forwarding(1)="wireguard,udp,127.0.0.1,51820,,51820"

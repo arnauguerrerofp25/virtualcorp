@@ -1,0 +1,66 @@
+# Activitat 5 - make deploy_dns sobre el desplegament existent
+
+cd "/home/arnau/VirtualCorp-student/automation/ansible" && ansible-playbook playbooks/start_routers.yml
+PLAY [Iniciar els routers de VirtualCorp] **************************************
+TASK [Aplicar el rol d'inici a cada router] ************************************
+TASK [start_vm : Comprovar que s'ha indicat la màquina virtual] ****************
+TASK [start_vm : Consultar l'estat de la màquina virtual] **********************
+TASK [start_vm : Iniciar la màquina si no està en execució] ********************
+TASK [start_vm : Comprovar que s'ha indicat la màquina virtual] ****************
+TASK [start_vm : Consultar l'estat de la màquina virtual] **********************
+TASK [start_vm : Iniciar la màquina si no està en execució] ********************
+TASK [start_vm : Comprovar que s'ha indicat la màquina virtual] ****************
+TASK [start_vm : Consultar l'estat de la màquina virtual] **********************
+TASK [start_vm : Iniciar la màquina si no està en execució] ********************
+TASK [start_vm : Comprovar que s'ha indicat la màquina virtual] ****************
+TASK [start_vm : Consultar l'estat de la màquina virtual] **********************
+TASK [start_vm : Iniciar la màquina si no està en execució] ********************
+PLAY RECAP *********************************************************************
+localhost                  : ok=12   changed=0    unreachable=0    failed=0    skipped=4    rescued=0    ignored=0   
+terraform -chdir="/home/arnau/VirtualCorp-student/infrastructure/terraform/proxmox" init -input=false
+terraform -chdir="/home/arnau/VirtualCorp-student/infrastructure/terraform/proxmox" plan -input=false -var-file=terraform.local.tfvars -out=dhcp.tfplan
+No changes. Your infrastructure matches the configuration.
+terraform -chdir="/home/arnau/VirtualCorp-student/infrastructure/terraform/proxmox" apply -input=false dhcp.tfplan
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+cd "/home/arnau/VirtualCorp-student/automation/ansible" && ansible-galaxy collection install -r requirements.yml
+Nothing to do. All requested collections are already installed. If you want to reinstall them, consider using `--force`.
+cd "/home/arnau/VirtualCorp-student/automation/ansible" && ansible-playbook playbooks/configure_dhcp_dns.yml
+PLAY [Servidor Kea DHCPv4] *****************************************************
+TASK [kea_dhcp : Instal·lar el servidor Kea DHCPv4 (paquets de Debian)] ********
+TASK [kea_dhcp : Llegir el pla d'adreçament] ***********************************
+TASK [kea_dhcp : Validar els serveis de l'inventari de Terraform] **************
+TASK [kea_dhcp : Reunir les reserves de VirtualBox i dels serveis de Terraform] ***
+TASK [kea_dhcp : Comprovar que no hi ha IP ni MAC reservades repetides] ********
+TASK [kea_dhcp : Comprovar que cada reserva és dins del seu àmbit i fora del pool] ***
+TASK [kea_dhcp : Generar la configuració de Kea] *******************************
+TASK [kea_dhcp : Habilitar i iniciar Kea] **************************************
+PLAY [Relays DHCP als routers RouterOS] ****************************************
+TASK [dhcp_relay : Llegir l'estat actual dels relays] **************************
+TASK [dhcp_relay : Crear els relays que no existeixen] *************************
+TASK [dhcp_relay : Corregir o activar els relays que tenen valors diferents] ***
+PLAY [Adreça reservada dels serveis amb DHCP] **********************************
+TASK [lxc_dhcp_lease : Comprovar si el servei respon a l'adreça reservada] *****
+TASK [lxc_dhcp_lease : Reiniciar el contenidor perquè demani l'adreça reservada] ***
+TASK [lxc_dhcp_lease : Esperar que el servei respongui a l'adreça reservada] ***
+PLAY RECAP *********************************************************************
+dhcp01                     : ok=8    changed=0    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+dns01                      : ok=1    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+mikrotik0                  : ok=1    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+mikrotik1                  : ok=1    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+mikrotik2                  : ok=1    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+mikrotik3                  : ok=1    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+cd "/home/arnau/VirtualCorp-student/automation/ansible" && ansible-playbook playbooks/configure_dns.yml
+PLAY [Servidor DNS BIND9] ******************************************************
+TASK [bind_dns : Llegir el pla d'adreçament] ***********************************
+TASK [bind_dns : Comprovar que cada registre té una única adreça al pla] *******
+TASK [bind_dns : Comprovar si BIND està en servei] *****************************
+TASK [bind_dns : Desar el resolv.conf rebut per DHCP] **************************
+TASK [bind_dns : Resoldre provisionalment amb el reenviador] *******************
+TASK [bind_dns : Instal·lar els paquets de Debian] *****************************
+TASK [bind_dns : Restaurar el resolv.conf rebut per DHCP] **********************
+TASK [bind_dns : Crear el directori de zones] **********************************
+TASK [bind_dns : Generar les dades de cada zona] *******************************
+TASK [bind_dns : Generar les opcions globals i la declaració de zones] *********
+TASK [bind_dns : Habilitar i iniciar BIND] *************************************
+PLAY RECAP *********************************************************************
+dns01                      : ok=8    changed=0    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   

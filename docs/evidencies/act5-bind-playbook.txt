@@ -1,0 +1,78 @@
+# Activitat 5 - BIND9: desplegament, validació i segona execució
+
+$ ansible-playbook playbooks/configure_dns.yml
+PLAY [Servidor DNS BIND9] ******************************************************
+TASK [bind_dns : Llegir el pla d'adreçament] ***********************************
+TASK [bind_dns : Comprovar que cada registre té una única adreça al pla] *******
+TASK [bind_dns : Comprovar si BIND està en servei] *****************************
+TASK [bind_dns : Desar el resolv.conf rebut per DHCP] **************************
+TASK [bind_dns : Resoldre provisionalment amb el reenviador] *******************
+changed: [dns01]
+TASK [bind_dns : Instal·lar els paquets de Debian] *****************************
+changed: [dns01]
+TASK [bind_dns : Restaurar el resolv.conf rebut per DHCP] **********************
+changed: [dns01]
+TASK [bind_dns : Crear el directori de zones] **********************************
+changed: [dns01]
+TASK [bind_dns : Generar les dades de cada zona] *******************************
+changed: [dns01] => (item=arnauguerrerofp25.com)
+changed: [dns01] => (item=arnauguerrerofp25.lan)
+changed: [dns01] => (item=planta00.arnauguerrerofp25.lan)
+changed: [dns01] => (item=planta01.arnauguerrerofp25.lan)
+changed: [dns01] => (item=planta02.arnauguerrerofp25.lan)
+changed: [dns01] => (item=planta03.arnauguerrerofp25.lan)
+TASK [bind_dns : Generar les opcions globals i la declaració de zones] *********
+changed: [dns01] => (item=named.conf.options)
+changed: [dns01] => (item=named.conf.local)
+TASK [bind_dns : Habilitar i iniciar BIND] *************************************
+RUNNING HANDLER [bind_dns : Validar la configuració completa de BIND] **********
+RUNNING HANDLER [bind_dns : Recarregar la configuració i les zones] ************
+changed: [dns01]
+PLAY RECAP *********************************************************************
+dns01                      : ok=13   changed=7    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+$ ansible-playbook playbooks/configure_dns.yml (zona 10.in-addr.arpa)
+changed: [dns01] => (item=10.in-addr.arpa)
+changed: [dns01] => (item=named.conf.options)
+changed: [dns01] => (item=named.conf.local)
+changed: [dns01]
+dns01                      : ok=10   changed=3    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+
+$ named-checkconf -z
+zone arnauguerrerofp25.com/IN: loaded serial 2026120301
+zone arnauguerrerofp25.lan/IN: loaded serial 2026120301
+zone planta00.arnauguerrerofp25.lan/IN: loaded serial 2026120301
+zone planta01.arnauguerrerofp25.lan/IN: loaded serial 2026120301
+zone planta02.arnauguerrerofp25.lan/IN: loaded serial 2026120301
+zone planta03.arnauguerrerofp25.lan/IN: loaded serial 2026120301
+zone 10.in-addr.arpa/IN: loaded serial 2026120301
+rc=0
+-rw-r----- root bind /etc/bind/named.conf.local
+-rw-r----- root bind /etc/bind/named.conf.options
+   
+/etc/bind/zones:   /etc/bind/zones:
+total   28
+-rw-r----- root bind db.10.in-addr.arpa
+-rw-r----- root bind db.arnauguerrerofp25.com
+-rw-r----- root bind db.arnauguerrerofp25.lan
+-rw-r----- root bind db.planta00.arnauguerrerofp25.lan
+-rw-r----- root bind db.planta01.arnauguerrerofp25.lan
+-rw-r----- root bind db.planta02.arnauguerrerofp25.lan
+-rw-r----- root bind db.planta03.arnauguerrerofp25.lan
+OK
+OK
+OK
+OK
+OK
+OK
+OK
+Dec 03 15:52:16 dns01 named[107]: managed-keys-zone: Unable to fetch DNSKEY set '.': failure
+$ Prova negativa: zona invàlida al rol (named-checkzone la rebutja)
+[ERROR]: Task failed: Module failed: failed to validate
+failed: [dns01] (item=arnauguerrerofp25.com) => {"ansible_loop_var": "item", "changed": false, "checksum": "d1
+failed: [dns01] (item=arnauguerrerofp25.lan) => {"ansible_loop_var": "item", "changed": false, "checksum": "64
+failed: [dns01] (item=planta00.arnauguerrerofp25.lan) => {"ansible_loop_var": "item", "changed": false, "check
+failed: [dns01] (item=planta01.arnauguerrerofp25.lan) => {"ansible_loop_var": "item", "changed": false, "check
+10.9.0.197
+PLAY RECAP *********************************************************************
+dns01                      : ok=8    changed=0    unreachable=0    failed=0    skipped=3    rescued=0    ignor

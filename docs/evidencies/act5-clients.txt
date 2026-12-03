@@ -1,0 +1,73 @@
+# Activitat 5 - Clients, un per segment (una VM cada vegada)
+# websrv i dbsrv no tenen impressora al segment: es prova la de planta00.
+# example.com podia ser a la memòria cau de BIND; la prova sense cau és a act5-extern.txt.
+
+================ websrv (dmz) · MAC 08:00:27:72:ce:b8 ================
+  lease de Kea: 10.9.0.197
+  adreça:   enp0s3 10.9.0.197/27
+  resolv:   domain arnauguerrerofp25.lan nameserver 10.9.0.137
+  dbsrv.arnauguerrerofp25.lan                  10.9.0.134
+  printer.planta00.arnauguerrerofp25.lan       10.9.0.65
+  websrv.arnauguerrerofp25.com                 10.9.0.197
+  dbsrv                                        10.9.0.134
+  example.com                                  172.66.147.243 104.20.23.154 (intent 1)
+
+================ dbsrv (privada) · MAC 08:00:27:1e:26:e9 ================
+  lease de Kea: 10.9.0.134
+  adreça:   enp0s3 10.9.0.134/26
+  resolv:   domain arnauguerrerofp25.lan nameserver 10.9.0.137
+  dbsrv.arnauguerrerofp25.lan                  10.9.0.134
+  printer.planta00.arnauguerrerofp25.lan       10.9.0.65
+  websrv.arnauguerrerofp25.com                 10.9.0.197
+  dbsrv                                        10.9.0.134
+  example.com                                  172.66.147.243 104.20.23.154 (intent 1)
+
+================ conserge1 (planta00) · MAC 08:00:27:b5:a2:23 ================
+  lease de Kea: 10.9.0.37
+  adreça:   enp0s3 10.9.0.37/25
+  resolv:   domain arnauguerrerofp25.lan nameserver 10.9.0.137
+  dbsrv.arnauguerrerofp25.lan                  10.9.0.134
+  printer.planta00.arnauguerrerofp25.lan       10.9.0.65
+  websrv.arnauguerrerofp25.com                 10.9.0.197
+  dbsrv                                        10.9.0.134
+  example.com                                  172.66.147.243 104.20.23.154 (intent 1)
+
+================ pl1-pc01 (planta01) · MAC 08:00:27:cd:6f:69 ================
+  lease de Kea: 10.9.1.100
+  adreça:   enp0s3 10.9.1.100/24
+  resolv:   domain arnauguerrerofp25.lan nameserver 10.9.0.137
+  dbsrv.arnauguerrerofp25.lan                  10.9.0.134
+  printer.planta01.arnauguerrerofp25.lan       10.9.1.65
+  websrv.arnauguerrerofp25.com                 10.9.0.197
+  dbsrv                                        10.9.0.134
+  example.com                                  172.66.147.243 104.20.23.154 (intent 1)
+
+================ pl2-pc01 (planta02) · MAC 08:00:27:00:e1:c8 ================
+  lease de Kea: 10.9.2.100
+  adreça:   enp0s3 10.9.2.100/24
+  resolv:   domain arnauguerrerofp25.lan nameserver 10.9.0.137
+  dbsrv.arnauguerrerofp25.lan                  10.9.0.134
+  printer.planta02.arnauguerrerofp25.lan       10.9.2.65
+  websrv.arnauguerrerofp25.com                 10.9.0.197
+  dbsrv                                        10.9.0.134
+  example.com                                  104.20.23.154 172.66.147.243 (intent 1)
+
+================ pl3-pc01 (planta03) · MAC 08:00:27:e5:94:ef ================
+  lease de Kea: 10.9.3.70
+  adreça:   enp0s3 10.9.3.70/25
+  resolv:   domain arnauguerrerofp25.lan nameserver 10.9.0.137
+  dbsrv.arnauguerrerofp25.lan                  10.9.0.134
+  printer.planta03.arnauguerrerofp25.lan       10.9.3.65
+  websrv.arnauguerrerofp25.com                 10.9.0.197
+  dbsrv                                        10.9.0.134
+  example.com                                  104.20.23.154 172.66.147.243 (intent 1)
+
+================ dir-pc01 (direccio) · MAC 08:00:27:3f:f9:4c ================
+  lease de Kea: 10.9.3.130
+  adreça:   enp0s3 10.9.3.130/25
+  resolv:   domain arnauguerrerofp25.lan nameserver 10.9.0.137
+  dbsrv.arnauguerrerofp25.lan                  10.9.0.134
+  printer.planta03.arnauguerrerofp25.lan       10.9.3.65
+  websrv.arnauguerrerofp25.com                 10.9.0.197
+  dbsrv                                        10.9.0.134
+  example.com                                  104.20.23.154 172.66.147.243 (intent 1)

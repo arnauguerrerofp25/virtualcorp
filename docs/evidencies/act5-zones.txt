@@ -1,0 +1,51 @@
+# Activitat 5 - Zones i registres (consultes des del node de control, túnel WireGuard)
+
+== arnauguerrerofp25.com
+SOA dns01.arnauguerrerofp25.lan. sysadmin.arnauguerrerofp25.lan. 2026120301 3600 900 604800 300
+NS  dns01.arnauguerrerofp25.lan.
+== arnauguerrerofp25.lan
+SOA dns01.arnauguerrerofp25.lan. sysadmin.arnauguerrerofp25.lan. 2026120301 3600 900 604800 300
+NS  dns01.arnauguerrerofp25.lan.
+== planta00.arnauguerrerofp25.lan
+SOA dns01.arnauguerrerofp25.lan. sysadmin.arnauguerrerofp25.lan. 2026120301 3600 900 604800 300
+NS  dns01.arnauguerrerofp25.lan.
+== planta01.arnauguerrerofp25.lan
+SOA dns01.arnauguerrerofp25.lan. sysadmin.arnauguerrerofp25.lan. 2026120301 3600 900 604800 300
+NS  dns01.arnauguerrerofp25.lan.
+== planta02.arnauguerrerofp25.lan
+SOA dns01.arnauguerrerofp25.lan. sysadmin.arnauguerrerofp25.lan. 2026120301 3600 900 604800 300
+NS  dns01.arnauguerrerofp25.lan.
+== planta03.arnauguerrerofp25.lan
+SOA dns01.arnauguerrerofp25.lan. sysadmin.arnauguerrerofp25.lan. 2026120301 3600 900 604800 300
+NS  dns01.arnauguerrerofp25.lan.
+== 10.in-addr.arpa
+SOA dns01.arnauguerrerofp25.lan. sysadmin.arnauguerrerofp25.lan. 2026120301 3600 900 604800 300
+NS  dns01.arnauguerrerofp25.lan.
+
+== Registres A (servidor 10.9.0.137; aa = resposta autoritativa)
+websrv.arnauguerrerofp25.com                 10.9.0.197   aa 10.9.0.137#53(10.9.0.137)
+dns01.arnauguerrerofp25.lan                  10.9.0.137   aa 10.9.0.137#53(10.9.0.137)
+dhcp01.arnauguerrerofp25.lan                 10.9.0.136   aa 10.9.0.137#53(10.9.0.137)
+pve01.arnauguerrerofp25.lan                  10.9.0.133   aa 10.9.0.137#53(10.9.0.137)
+dbsrv.arnauguerrerofp25.lan                  10.9.0.134   aa 10.9.0.137#53(10.9.0.137)
+infosrv.arnauguerrerofp25.lan                10.9.0.135   aa 10.9.0.137#53(10.9.0.137)
+websrv.arnauguerrerofp25.lan                 10.9.0.197   aa 10.9.0.137#53(10.9.0.137)
+printer0.arnauguerrerofp25.lan               10.9.0.65    aa 10.9.0.137#53(10.9.0.137)
+printer1.arnauguerrerofp25.lan               10.9.1.65    aa 10.9.0.137#53(10.9.0.137)
+printer2.arnauguerrerofp25.lan               10.9.2.65    aa 10.9.0.137#53(10.9.0.137)
+printer3.arnauguerrerofp25.lan               10.9.3.65    aa 10.9.0.137#53(10.9.0.137)
+printer.planta00.arnauguerrerofp25.lan       10.9.0.65    aa 10.9.0.137#53(10.9.0.137)
+printer.planta01.arnauguerrerofp25.lan       10.9.1.65    aa 10.9.0.137#53(10.9.0.137)
+printer.planta02.arnauguerrerofp25.lan       10.9.2.65    aa 10.9.0.137#53(10.9.0.137)
+printer.planta03.arnauguerrerofp25.lan       10.9.3.65    aa 10.9.0.137#53(10.9.0.137)
+expo1.planta00.arnauguerrerofp25.lan         10.9.0.33    aa 10.9.0.137#53(10.9.0.137)
+expo2.planta00.arnauguerrerofp25.lan         10.9.0.34    aa 10.9.0.137#53(10.9.0.137)
+expo3.planta00.arnauguerrerofp25.lan         10.9.0.35    aa 10.9.0.137#53(10.9.0.137)
+expo4.planta00.arnauguerrerofp25.lan         10.9.0.36    aa 10.9.0.137#53(10.9.0.137)
+conserge1.planta00.arnauguerrerofp25.lan     10.9.0.37    aa 10.9.0.137#53(10.9.0.137)
+conserge2.planta00.arnauguerrerofp25.lan     10.9.0.38    aa 10.9.0.137#53(10.9.0.137)
+dir-pc01.planta03.arnauguerrerofp25.lan      10.9.3.130   aa 10.9.0.137#53(10.9.0.137)
+
+== Nom inexistent i consulta inversa
+noexisteix.arnauguerrerofp25.lan: status: NXDOMAIN
+-x 10.9.0.197: status: NXDOMAIN

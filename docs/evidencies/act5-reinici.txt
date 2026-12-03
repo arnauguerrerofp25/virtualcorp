@@ -1,0 +1,19 @@
+# Activitat 5 - Reinici del contenidor dns01
+
+$ pct reboot 202 (dns01)
+arrencada: 2026-12-03 15:52:14
+named: active enabled
+eth0@if8         UP             10.9.0.137/26 
+domain arnauguerrerofp25.lan search arnauguerrerofp25.lan nameserver 10.9.0.137
+udp   UNCONN 0      0         10.9.0.137:53        0.0.0.0:*   
+udp   UNCONN 0      0          127.0.0.1:53        0.0.0.0:*   
+tcp   LISTEN 0      10        10.9.0.137:53        0.0.0.0:*   
+tcp   LISTEN 0      10         127.0.0.1:53        0.0.0.0:*   
+websrv.arnauguerrerofp25.com -> 10.9.0.197 (flags: qr aa rd ra;)
+dbsrv.arnauguerrerofp25.lan -> 10.9.0.134 (flags: qr aa rd ra;)
+printer.planta00.arnauguerrerofp25.lan -> 10.9.0.65 (flags: qr aa rd ra;)
+printer.planta01.arnauguerrerofp25.lan -> 10.9.1.65 (flags: qr aa rd ra;)
+printer.planta02.arnauguerrerofp25.lan -> 10.9.2.65 (flags: qr aa rd ra;)
+printer.planta03.arnauguerrerofp25.lan -> 10.9.3.65 (flags: qr aa rd ra;)
+dir-pc01.planta03.arnauguerrerofp25.lan -> 10.9.3.130 (flags: qr aa rd ra;)
+example.com -> 104.20.23.154 172.66.147.243 (intent 1)
