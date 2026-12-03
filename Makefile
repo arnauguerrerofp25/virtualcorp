@@ -14,7 +14,7 @@ TF_PROXMOX_DIR := $(PROJECT_ROOT)/infrastructure/terraform/proxmox
 ANSIBLE_DIR := $(PROJECT_ROOT)/automation/ansible
 TF_VARS_FILE ?= terraform.local.tfvars
 
-.PHONY: help deploy-routers delete-routers reset-routers reset_routers ssh-keys routeros-box create_templates deploy_equipment deploy_dhcp
+.PHONY: help deploy-routers delete-routers reset-routers reset_routers ssh-keys routeros-box create_templates deploy_equipment deploy_dhcp deploy_dns
 
 help:
 	@printf '%s\n' \
@@ -26,7 +26,8 @@ help:
 	  '  routeros-box    Build the RouterOS Vagrant box' \
 	  '  create_templates Create the Debian VM templates' \
 	  '  deploy_equipment Deploy servers, printers and desktops' \
-	  '  deploy_dhcp     Deploy dhcp01 (Terraform), Kea and the DHCP relays (Ansible)'
+	  '  deploy_dhcp     Deploy dhcp01 (Terraform), Kea and the DHCP relays (Ansible)' \
+	  '  deploy_dns      Deploy the whole DNS service: deploy_dhcp and BIND9 on dns01'
 
 deploy-routers:
 	"$(BASH_DIR)/deploy_routers.sh"
@@ -65,3 +66,7 @@ deploy_dhcp:
 	rm -f "$(TF_PROXMOX_DIR)/dhcp.tfplan"
 	cd "$(ANSIBLE_DIR)" && ansible-galaxy collection install -r requirements.yml
 	cd "$(ANSIBLE_DIR)" && ansible-playbook playbooks/configure_dhcp_dns.yml
+
+# Desplegament complet del DNS: contenidors, Kea i relays (deploy_dhcp) i BIND9
+deploy_dns: deploy_dhcp
+	cd "$(ANSIBLE_DIR)" && ansible-playbook playbooks/configure_dns.yml
